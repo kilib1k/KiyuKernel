@@ -3783,6 +3783,11 @@ int primary_display_init(char *lcm_name, unsigned int lcm_fps,
 		goto done;
 	}
 
+	if (lcm_param->max_refresh_rate >= 60) {
+		lcm_fps = lcm_param->max_refresh_rate * 100;
+		DISPCHECK("override lcm_fps to %u\n", lcm_fps);
+	}
+
 	/* update path dst module: for dual dsi */
 	update_primary_intferface_module();
 
@@ -4368,6 +4373,10 @@ int primary_display_get_lcm_max_refresh_rate(void)
 {
 	if (disp_lcm_is_support_adjust_fps(pgc->plcm) != 0)
 		return 120;
+
+	if (pgc && pgc->plcm && pgc->plcm->params &&
+	    pgc->plcm->params->max_refresh_rate != 0)
+		return pgc->plcm->params->max_refresh_rate;
 
 	return 60;
 }
@@ -7704,10 +7713,17 @@ unsigned int primary_display_force_get_vsync_fps(void)
 		return pgc->dynamic_fps;
 	}
 
-	DISPMSG(
-		"primary_display_force_get_vsync_fps=%d, not idle and not support ARR\n",
-		60);
-	return 60;
+	{
+		int max_fps = 60;
+
+		if (pgc && pgc->plcm && pgc->plcm->params &&
+		    pgc->plcm->params->max_refresh_rate != 0)
+			max_fps = pgc->plcm->params->max_refresh_rate;
+		DISPMSG(
+			"primary_display_force_get_vsync_fps=%d, not idle and not support ARR\n",
+			max_fps);
+		return max_fps;
+	}
 }
 
 int primary_display_force_set_vsync_fps(unsigned int fps, unsigned int scenario)
@@ -9286,9 +9302,11 @@ int primary_display_set_scenario(int scenario)
 unsigned int primary_display_is_support_DynFPS(void)
 {
 
-	if (disp_helper_get_option(DISP_OPT_DYNAMIC_FPS) &&
-		primary_display_is_video_mode() &&
-		disp_lcm_is_dynfps_support(pgc->plcm)) {
+	if (primary_display_is_video_mode() &&
+	    ((disp_helper_get_option(DISP_OPT_DYNAMIC_FPS) &&
+	      disp_lcm_is_dynfps_support(pgc->plcm)) ||
+	     (pgc->plcm && pgc->plcm->params &&
+	      pgc->plcm->params->max_refresh_rate > 60))) {
 		DISPDBG("%s,support DynFPS\n", __func__);
 		return 1;
 	}
@@ -9323,7 +9341,8 @@ int primary_display_get_multi_configs(
 	def_height = primary_display_get_height();
 	def_disp_fps = primary_display_get_default_disp_fps(0);
 
-	if (!primary_display_is_support_DynFPS()) {
+	if (!primary_display_is_support_DynFPS() ||
+	    disp_lcm_dynfps_get_dfps_num(pgc->plcm) == 0) {
 		DISPCHECK("%s,not support dfps!\n", __func__);
 		p_cfgs->config_num = 1;
 		p_cfgs->dyn_cfgs[0].vsyncFPS = def_disp_fps;

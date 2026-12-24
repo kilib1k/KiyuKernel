@@ -293,12 +293,12 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.vertical_active_line = FRAME_HEIGHT;
 
 	params->dsi.horizontal_sync_active = 4;
-	params->dsi.horizontal_backporch = 85;
-	params->dsi.horizontal_frontporch = 85;
+	params->dsi.horizontal_backporch = 10;
+	params->dsi.horizontal_frontporch = 10;
 	params->dsi.horizontal_active_pixel = FRAME_WIDTH;
 	params->dsi.ssc_disable = 1;
 #ifndef CONFIG_FPGA_EARLY_PORTING
-	params->dsi.PLL_CLOCK = 277;
+	params->dsi.PLL_CLOCK = 269;
 	/* this value must be in MTK suggested table */
 #else
 	params->dsi.pll_div1 = 0;
@@ -312,8 +312,12 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.lcm_esd_check_table[0].cmd = 0x0A;
 	params->dsi.lcm_esd_check_table[0].count = 1;
 	params->dsi.lcm_esd_check_table[0].para_list[0] = 0x9C;
- 	params->min_refresh_rate = 66;
- 	params->max_refresh_rate = 66;
+ 	params->min_refresh_rate = 70;
+ 	params->max_refresh_rate = 70;
+#ifdef CONFIG_MTK_HIGH_FRAME_RATE
+ 	params->dsi.dfps_default_fps = 7000;
+ 	params->dsi.dfps_def_vact_tim_fps = 7000;
+#endif
 
 }
 

@@ -102,6 +102,9 @@
 #else
 #define disp_aee_db_print(string, args...) pr_debug("DISP error:"string, ##args)
 #endif
+#else
+#define disp_aee_print(string, args...) pr_debug("DISP error: "string, ##args)
+#define disp_aee_db_print(string, args...) pr_debug("DISP error:"string, ##args)
 #endif
 
 #define _DISP_PRINT_FENCE_OR_ERR(is_err, string, args...) \

@@ -135,9 +135,9 @@ build_variant() {
   make "${MAKE_ARGS[@]}" -j"$(nproc)"
 
   if [ "$variant" = "nadeko" ]; then
-    package_zip nadeko "$ZIP_NADEKO" "kiyukernel for Redmi 9C NFC (blossom) [NadekoSU]"
+    package_zip nadeko "$ZIP_NADEKO" "kiyukernel for blossom [NadekoSU]"
   else
-    package_zip noksu "$ZIP_CLEAN" "kiyukernel for Redmi 9C NFC (blossom)"
+    package_zip noksu "$ZIP_CLEAN" "kiyukernel for blossom"
   fi
 
   echo "=== Done: $variant ==="
